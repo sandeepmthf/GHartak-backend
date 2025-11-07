@@ -3,17 +3,18 @@
 This file provides guidance to WARP (warp.dev) when working with code in this repository.
 
 Project snapshot
-- Purpose: Backend for ghartak.
-- Current structure: `src/` exists as a placeholder; runtime/framework is not yet chosen.
+- Purpose: Backend for GharTak hyperlocal grocery delivery platform.
+- Stack: Node.js with Express.js (ES Modules)
+- Current structure: Full REST API with orders, payments, AI features, and vendor management
 - From README: use git for version control; keep secrets out of VCS; place env vars in `.env` (gitignored).
 
 Commands and workflows
-At the moment there is no package manifest, build system, linter, or test runner configured in the repo. Before taking actions, detect the chosen stack and use the corresponding commands below. If none of the detection heuristics match, ask the user which stack they want and add the minimal scaffold, then update this file with concrete commands.
+The stack is now **Node.js with Express.js**. Use the commands below for all operations.
 
-Stack detection heuristics
-- Python: presence of `pyproject.toml`, `requirements.txt`, or `Pipfile`.
-- Node.js/TypeScript: presence of `package.json`.
-- Go: presence of `go.mod`.
+Stack: Node.js/Express
+- Runtime: Node.js 16+
+- Package manager: npm
+- Module system: ES Modules (import/export)
 
 Python (if detected)
 - Create venv (if not present):
@@ -39,26 +40,26 @@ Python (if detected)
   ruff check . && ruff format .  # or: flake8 / black, depending on config
   ```
 
-Node.js/TypeScript (if detected)
+Node.js/Express Commands
 - Install deps:
   ```bash path=null start=null
-  npm install  # or: pnpm install / yarn install
+  npm install
   ```
-- Build (if a build script exists):
+- Start development server (with auto-reload):
   ```bash path=null start=null
-  npm run build
+  npm run dev
   ```
-- Run tests (Jest/Vitest via scripts):
+- Start production server:
   ```bash path=null start=null
-  npm test --silent
+  npm start
   ```
-- Run a single test (Jest):
+- Run tests:
   ```bash path=null start=null
-  npx jest path/to/file.test.ts -t "test name"
+  npm test
   ```
-- Lint/format (only if scripts/configs exist):
+- Check server health:
   ```bash path=null start=null
-  npm run lint && npm run format
+  curl http://localhost:5000/health
   ```
 
 Go (if detected)
@@ -80,17 +81,37 @@ Go (if detected)
   ```
 
 Architecture and structure
-- The repo currently contains only `src/` as an application placeholder; no runtime-specific structure or entrypoint is defined yet.
-- Once the stack is selected and initial code is added, document here:
-  - The main entrypoint (e.g., `src/main.py`, `src/index.ts`, or `cmd/<app>/main.go`).
-  - How the application layers are organized (handlers/controllers, domain/services, data access, shared utilities).
-  - Where configuration and environment loading occur.
-  - Where tests live and how they map to application modules.
+- **Entrypoint**: `src/server.js` - Main Express server setup
+- **Controllers**: `src/controllers/` - Business logic for orders, payments, AI, vendors
+- **Routes**: `src/routes/` - API endpoint definitions with validation
+- **Middleware**: `src/middleware/` - Error handling and custom middleware
+- **Data Storage**: In-memory Maps (replace with database for production)
+- **Configuration**: `.env` file for secrets (RAZORPAY, OPENAI keys)
+
+### API Structure
+- `/health` - Health check
+- `/api/orders` - Order management
+- `/api/payment` - Payment processing (Razorpay + COD)
+- `/api/ai` - AI features (chat, recommendations, analytics)
+- `/api/vendors` - Vendor and product APIs
+
+### Key Features
+1. **Order Management** - Create, track, update orders
+2. **Razorpay Integration** - Online payment processing
+3. **OpenAI Chat** - AI assistant for customer queries
+4. **Vendor Analytics** - Sales insights and demand prediction
+5. **Product Recommendations** - AI-powered suggestions
 
 Operational notes for agents
-- Prefer adding minimal, conventional scaffolding for the chosen stack (app entrypoint under `src/`, a test directory, and a basic linter/formatter config) before expanding features.
-- Keep `.env` for local-only settings; do not print or commit secrets.
-- After introducing tooling (test runner, linter, build), update the Commands section above with the exact commands from scripts/configs so future agents can run them verbatim.
+- Stack is now fully configured with Express.js
+- Keep `.env` for local-only settings; do not print or commit secrets
+- Before testing payments: ensure RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET are in .env
+- Before testing AI chat: ensure OPENAI_API_KEY is in .env
+- Data is stored in-memory; suggest database integration for production
+- All routes use input validation with express-validator
+- Error handling is centralized in middleware/errorHandler.js
 
 Docs integration
-- README highlights that the stack is not yet chosen and `src/` is a placeholder. Revisit and update this WARP.md after the initial implementation lands.
+- README now documents the complete Node.js/Express API
+- All endpoints, features, and setup instructions are documented
+- Environment variables are documented in .env.example
